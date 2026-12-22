@@ -115,13 +115,15 @@ function tela() {
 function telaEntrar(motivo) {
   const erro = el('p', { className: 'erro', role: 'alert' }, motivo);
   const botao = el('button', { type: 'submit' }, 'Entrar');
+  const senha = el('input', { type: 'password', name: 'senha', autocomplete: 'current-password', required: true });
+  const ver = el('input', { type: 'checkbox', onchange: () => { senha.type = ver.checked ? 'text' : 'password'; } });
   app.replaceChildren(el('form', { className: 'entrar', onsubmit: async (e) => {
     e.preventDefault(); botao.disabled = true; erro.textContent = '';
     const f = new FormData(e.target);
     try { await entrar(f.get('email'), f.get('senha')); await abrir(); } catch (x) { erro.textContent = x.message; botao.disabled = false; }
   } }, el('h1', { className: 'placa' }, 'Rota de leads'),
   el('label', {}, 'E-mail', el('input', { type: 'email', name: 'email', autocomplete: 'username', required: true })),
-  el('label', {}, 'Senha', el('input', { type: 'password', name: 'senha', autocomplete: 'current-password', required: true })), erro, botao));
+  el('label', {}, 'Senha', senha), el('label', { className: 'ver' }, ver, 'Mostrar senha'), erro, botao));
 }
 
 async function abrir() {

@@ -12,13 +12,19 @@ async function autenticar(tipo, corpo) {
   const r = await fetch(`${base}/auth/v1/token?grant_type=${tipo}`, {
     method: 'POST', headers: { apikey: SUPABASE.chavePublica, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
   });
-  if (r.status >= 400 && r.status < 500) throw new PrecisaEntrar('E-mail ou senha não conferem.');
+  if (r.status === 429) throw new Error('Muitas tentativas seguidas. Espere alguns minutos.');
+  if (r.status >= 400 && r.status < 500) {
+    const { error_code: motivo } = await r.json().catch(() => ({}));
+    if (tipo === 'refresh_token') throw new PrecisaEntrar('Sua sessão terminou. Entre de novo.');
+    if (motivo && motivo !== 'invalid_credentials') throw new PrecisaEntrar(`O login foi recusado (${motivo}).`);
+    throw new PrecisaEntrar(`E-mail ou senha não conferem. Confira letra por letra o e-mail: ${corpo.email}`);
+  }
   if (!r.ok) throw new Error('O servidor não respondeu. Tente de novo em um minuto.');
   const s = await r.json();
   guardar('sessao', { acesso: s.access_token, renovar: s.refresh_token, vence: Date.now() + (s.expires_in - 60) * 1000 });
 }
 
-export const entrar = (email, password) => autenticar('password', { email, password });
+export const entrar = (email, password) => autenticar('password', { email: email.trim().toLowerCase(), password });
 export function sair() { Object.keys(localStorage).filter((k) => k.startsWith('rota:')).forEach((k) => localStorage.removeItem(k)); }
 
 async function pedir(rota, opcoes = {}) {
