@@ -1,0 +1,70 @@
+/* Azul de placa de rua para o lugar, verde de placa de estrada para o caminho.
+   Fundo branco e contraste alto: a página é lida andando, no sol. */
+@font-face { font-family: Overpass; src: url(overpass.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --placa: #0b3a8f; --estrada: #00693a; --tinta: #101b33; --apoio: #4a5672; --linha: #c9d2e3; --fundo: #ffffff; --leve: #eef2f9; --alerta: #a32a12; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.5 Overpass, system-ui, sans-serif; color: var(--tinta); background: var(--fundo); overflow-wrap: anywhere; }
+#app { max-width: 40rem; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+a { color: var(--placa); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--placa); outline-offset: 3px; }
+
+.topo { display: grid; gap: 12px; }
+.dias { color: var(--apoio); font-weight: 600; }
+select.dias { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 6px; background: var(--fundo); }
+.placa { padding: 22px 18px 16px; border-radius: 10px; background: var(--placa); color: #fff; box-shadow: inset 0 0 0 4px var(--placa), inset 0 0 0 6px #fff; font-weight: 800; font-size: clamp(2rem, 11vw, 3.25rem); line-height: 1.02; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+#placar { text-align: center; font-weight: 600; }
+.offline { padding: 10px 12px; border-radius: 6px; background: #fff1d6; font-weight: 600; }
+.rota { display: grid; place-items: center; min-height: 68px; padding: 6px 16px 2px; border-radius: 10px; background: var(--estrada); color: #fff; font-size: 1.375rem; font-weight: 800; text-decoration: none; }
+.rota:active { background: #004f2b; }
+.partes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: .9375rem; color: var(--apoio); }
+.partes a { display: inline-grid; align-items: center; min-height: 48px; font-weight: 700; color: var(--estrada); }
+
+.lista { list-style: none; padding: 0; margin-top: 20px; }
+.parada { position: relative; padding: 0 0 36px 52px; }
+.parada::before { content: ''; position: absolute; left: 17px; top: 8px; bottom: -8px; width: 4px; background: var(--estrada); }
+.parada:last-child::before { display: none; }
+.numero { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 38px; height: 38px; padding-top: 3px; border-radius: 50%; background: var(--estrada); color: #fff; font-weight: 800; font-size: 1.125rem; box-shadow: 0 0 0 4px var(--fundo); }
+.parada:not([data-status=novo]) .numero { background: var(--apoio); }
+.parada[data-status=interessado] .numero, .parada[data-status=fechado] .numero { background: var(--placa); }
+.parada[data-status=descartado] h2 { color: var(--apoio); text-decoration: line-through; }
+.parada header { display: flex; align-items: flex-start; gap: 12px; }
+.parada h2 { flex: 1; font-size: 1.375rem; line-height: 1.2; font-weight: 800; padding-top: 6px; text-transform: capitalize; }
+.nota { min-width: 44px; padding: 6px 8px 2px; border-radius: 6px; background: var(--leve); font-weight: 800; font-size: 1.25rem; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
+.ramo, .horario { color: var(--apoio); }
+.endereco { font-weight: 600; text-transform: capitalize; margin-top: 4px; }
+.acoes { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 14px 0; }
+.acoes a { display: grid; align-content: center; justify-items: center; min-height: 52px; padding: 6px 14px 2px; border-radius: 8px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; }
+.ligar { background: var(--placa); color: #fff; }
+.ligar span { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ir { border: 2px solid var(--estrada); color: var(--estrada); }
+.conferir { margin-top: 6px; color: var(--alerta); font-weight: 600; }
+.semfone { display: grid; align-items: center; color: var(--alerta); font-weight: 600; }
+.fala { padding: 14px 14px 12px; border-radius: 8px; background: var(--leve); }
+.fala p { font-size: 1.125rem; }
+h3 { font-size: 1rem; font-weight: 800; margin-bottom: 2px; }
+summary { display: list-item; min-height: 48px; padding: 14px 0 6px; font-weight: 700; color: var(--placa); cursor: pointer; }
+details h3 { margin-top: 14px; }
+details p { white-space: pre-line; }
+.copiar, .sair, .aviso button { min-height: 48px; margin-top: 8px; padding: 4px 16px 0; border: 2px solid var(--placa); border-radius: 8px; background: none; color: var(--placa); font-weight: 700; }
+.status { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.status label { font-weight: 700; }
+.status select { flex: 1; min-width: 0; min-height: 52px; padding: 0 12px; border: 2px solid var(--apoio); border-radius: 8px; background: var(--fundo); font-weight: 600; }
+
+.reserva { margin-top: 12px; padding-top: 20px; border-top: 4px solid var(--linha); }
+.reserva h2 { font-size: 1.25rem; font-weight: 800; }
+.reserva ul { list-style: none; padding: 0; margin-top: 8px; }
+.reserva li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.aviso { padding: 20vh 0 0; text-align: center; }
+.aviso h1 { font-size: 1.75rem; line-height: 1.2; margin-bottom: 8px; }
+.entrar { display: grid; gap: 16px; padding-top: 6vh; }
+.entrar label { display: grid; gap: 4px; font-weight: 700; }
+.entrar input { min-height: 52px; padding: 0 12px; border: 2px solid var(--apoio); border-radius: 8px; font-weight: 400; }
+.entrar button { min-height: 56px; border: 0; border-radius: 8px; background: var(--placa); color: #fff; font-weight: 800; }
+.entrar button:disabled { opacity: .6; }
+.erro { color: var(--alerta); font-weight: 600; }
+.sair { margin-top: 28px; }
+#recado { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 38rem; margin: 0 auto; padding: 14px 16px 10px; border-radius: 8px; background: var(--tinta); color: #fff; font-weight: 600; text-align: center; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+#recado.visivel { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { #recado { transition: none; transform: none; } }
